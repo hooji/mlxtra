@@ -7,6 +7,7 @@ struct SettingsView: View {
     @StateObject private var downloadManager = ModelDownloadManager.shared
     @StateObject private var catalogService = ModelCatalogService.shared
     @StateObject private var runtimeUpdateManager = RuntimeUpdateManager.shared
+    @StateObject private var serverManager = LocalAudioServerManager.shared
     @AppStorage("MLXtra.pendingDownloadModelId") private var pendingDownloadModelId = ""
     @AppStorage(PromptConfiguration.systemPromptKey) private var systemPrompt = PromptConfiguration.defaultSystemPrompt
     @AppStorage(PromptConfiguration.deepResearchSystemPromptKey) private var deepResearchSystemPrompt = PromptConfiguration.defaultDeepResearchSystemPrompt
@@ -110,11 +111,21 @@ struct SettingsView: View {
         switch selectedPane {
         case .models:
             modelsPane
+        case .server:
+            serverPane
         case .updates:
             updatesPane
         case .advanced:
             promptsPane
         }
+    }
+
+    private var serverPane: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            LocalServerSettingsSection(manager: serverManager)
+        }
+        .frame(maxWidth: 760, alignment: .leading)
+        .padding(.bottom, 12)
     }
 
     private var header: some View {

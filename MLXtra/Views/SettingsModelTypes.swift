@@ -64,6 +64,7 @@ enum SettingsModelMode: String, CaseIterable, Identifiable {
 
 enum SettingsPane: String, CaseIterable, Identifiable {
     case models
+    case server
     case updates
     case advanced
 
@@ -72,6 +73,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .models: return "Models"
+        case .server: return "Server"
         case .updates: return "Updates"
         case .advanced: return "Advanced"
         }
@@ -81,6 +83,8 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .models:
             return "Choose what runs locally on this Mac."
+        case .server:
+            return "Serve local models over an API on this Mac."
         case .updates:
             return "Keep MLXtra updated."
         case .advanced:

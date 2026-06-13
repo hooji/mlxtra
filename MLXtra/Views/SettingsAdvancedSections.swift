@@ -36,6 +36,204 @@ struct PerformanceSettingsSection: View {
     }
 }
 
+struct LocalServerSettingsSection: View {
+    @ObservedObject var manager: LocalAudioServerManager
+    @State private var showDetails = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "waveform.badge.mic")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 34, height: 34)
+                    .designTintSurface(Color.accentColor, cornerRadius: MLXtraDesignSystem.Radius.control)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Local Speech Server")
+                        .font(.headline)
+
+                    Text("Serve your downloaded speech models over an OpenAI-compatible API on this Mac, with endpoints for text-to-speech and transcription.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 16)
+
+                statusBadge
+            }
+
+            controlsRow
+
+            if let url = manager.state.runningURL {
+                endpointsView(baseURL: url)
+            }
+
+            if case .failed(let message) = manager.state {
+                errorView(message: message)
+            }
+        }
+        .padding(14)
+        .designPanelSurface(cornerRadius: MLXtraDesignSystem.Radius.card)
+        .accessibilityIdentifier("settings.localServer")
+    }
+
+    private var statusBadge: some View {
+        HStack(spacing: 6) {
+            if manager.state.isBusy {
+                ProgressView()
+                    .controlSize(.small)
+            } else {
+                Circle()
+                    .fill(statusColor)
+                    .frame(width: 8, height: 8)
+            }
+
+            Text(statusText)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(MLXtraDesignSystem.Surface.panelFill, in: Capsule())
+        .overlay {
+            Capsule().stroke(MLXtraDesignSystem.Surface.quietHairline, lineWidth: 1)
+        }
+    }
+
+    private var controlsRow: some View {
+        HStack(spacing: 12) {
+            Button(manager.state.isActive ? "Stop Server" : "Start Server") {
+                manager.toggle()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(manager.state.isBusy)
+            .accessibilityIdentifier("settings.localServer.toggle")
+
+            HStack(spacing: 6) {
+                Text("Port")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                TextField("Port", value: $manager.port, format: .number.grouping(.never))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 80)
+                    .disabled(manager.state.isActive)
+                    .help("Restart the server to apply a new port.")
+                    .accessibilityIdentifier("settings.localServer.port")
+            }
+
+            Spacer(minLength: 8)
+
+            if let url = manager.state.runningURL {
+                HStack(spacing: 6) {
+                    Text(url.absoluteString)
+                        .font(.callout.monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+
+                    Button {
+                        copyToPasteboard(url.absoluteString)
+                    } label: {
+                        Image(systemName: "doc.on.doc")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Copy server address")
+                }
+            }
+        }
+    }
+
+    private func endpointsView(baseURL: URL) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Endpoints")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            endpointRow(method: "POST", path: "/v1/audio/speech", note: "Text-to-speech")
+            endpointRow(method: "POST", path: "/v1/audio/transcriptions", note: "Transcription")
+
+            Text("Pass a downloaded speech model id (for example mlx-community/Kokoro-82M-4bit) as the request's model field. Bound to \(LocalAudioServerManager.host) and reachable only from this Mac.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(MLXtraDesignSystem.Surface.panelFill, in: RoundedRectangle(cornerRadius: MLXtraDesignSystem.Radius.control, style: .continuous))
+    }
+
+    private func endpointRow(method: String, path: String, note: String) -> some View {
+        HStack(spacing: 8) {
+            Text(method)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 38, alignment: .leading)
+
+            Text(path)
+                .font(.callout.monospaced())
+                .textSelection(.enabled)
+
+            Text(note)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func errorView(message: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !manager.recentOutput.isEmpty {
+                DisclosureGroup("Server log", isExpanded: $showDetails) {
+                    ScrollView {
+                        Text(manager.recentOutput)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 160)
+                }
+                .font(.caption)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(MLXtraDesignSystem.Surface.panelFill, in: RoundedRectangle(cornerRadius: MLXtraDesignSystem.Radius.control, style: .continuous))
+    }
+
+    private var statusText: String {
+        switch manager.state {
+        case .stopped: return "Stopped"
+        case .preparing(let message): return message
+        case .starting: return "Starting…"
+        case .running: return "Running"
+        case .failed: return "Error"
+        }
+    }
+
+    private var statusColor: Color {
+        switch manager.state {
+        case .running: return .green
+        case .failed: return .red
+        default: return .secondary
+        }
+    }
+
+    private func copyToPasteboard(_ string: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(string, forType: .string)
+    }
+}
+
 struct DiagnosticsSettingsSection: View {
     @ObservedObject private var logStore = DiagnosticsLogStore.shared
     @State private var copyStatus: String?

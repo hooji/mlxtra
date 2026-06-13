@@ -13,7 +13,10 @@ struct MLXtraApp: App {
         .defaultSize(width: defaultWindowSize.width, height: defaultWindowSize.height)
         .windowStyle(.titleBar)
         .commands {
-            MLXtraCommands(appUpdateController: appDelegate.appUpdateController)
+            MLXtraCommands(
+                appUpdateController: appDelegate.appUpdateController,
+                serverManager: .shared
+            )
         }
 
         MenuBarExtra("MLXtra", image: "MLXtraMenuBarIcon") {
@@ -70,6 +73,10 @@ final class MLXtraApplicationDelegate: NSObject, NSApplicationDelegate {
         bootstrapRuntimeIfNeeded()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        LocalAudioServerManager.shared.terminateForAppExit()
+    }
+
     var canCheckForUpdates: Bool {
         appUpdateController.canCheckForUpdates
     }
@@ -111,9 +118,11 @@ extension FocusedValues {
 private struct MLXtraCommands: Commands {
     @FocusedValue(\.chatCommandActions) private var chatActions
     @ObservedObject private var appUpdateController: AppUpdateController
+    @ObservedObject private var serverManager: LocalAudioServerManager
 
-    init(appUpdateController: AppUpdateController) {
+    init(appUpdateController: AppUpdateController, serverManager: LocalAudioServerManager) {
         _appUpdateController = ObservedObject(wrappedValue: appUpdateController)
+        _serverManager = ObservedObject(wrappedValue: serverManager)
     }
 
     var body: some Commands {
@@ -144,6 +153,21 @@ private struct MLXtraCommands: Commands {
             }
             .keyboardShortcut("f", modifiers: [.command, .option])
             .disabled(chatActions?.canFocusComposer != true)
+        }
+
+        CommandMenu("Server") {
+            Button(serverManager.state.isActive ? "Stop Speech Server" : "Start Speech Server") {
+                serverManager.toggle()
+            }
+            .keyboardShortcut("s", modifiers: [.command, .shift])
+            .disabled(serverManager.state.isBusy)
+
+            if let url = serverManager.state.runningURL {
+                Button("Copy Server Address") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(url.absoluteString, forType: .string)
+                }
+            }
         }
     }
 }

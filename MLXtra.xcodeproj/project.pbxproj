@@ -26,6 +26,7 @@
 		8A010001000000000000003C /* VLMResponseEventParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A010001000000000000103C /* VLMResponseEventParser.swift */; };
 		8A010001000000000000003D /* VLMRequestPayloadBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A010001000000000000103D /* VLMRequestPayloadBuilder.swift */; };
 		8A010001000000000000000F /* RuntimeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A010001000000000000100F /* RuntimeManager.swift */; };
+		8A01000100000000000004A1 /* LocalAudioServerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A01000100000000000014A1 /* LocalAudioServerManager.swift */; };
 		8A0100010000000000000010 /* python_bridge.py in Resources */ = {isa = PBXBuildFile; fileRef = 8A0100010000000000001011 /* python_bridge.py */; };
 		8A0100010000000000000012 /* MCPWebSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0100010000000000001015 /* MCPWebSearchService.swift */; };
 		8A0100010000000000000013 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0100010000000000001016 /* SettingsView.swift */; };
@@ -165,6 +166,7 @@
 		8A010001000000000000103C /* VLMResponseEventParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLMResponseEventParser.swift; sourceTree = "<group>"; };
 		8A010001000000000000103D /* VLMRequestPayloadBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLMRequestPayloadBuilder.swift; sourceTree = "<group>"; };
 		8A010001000000000000100F /* RuntimeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeManager.swift; sourceTree = "<group>"; };
+		8A01000100000000000014A1 /* LocalAudioServerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAudioServerManager.swift; sourceTree = "<group>"; };
 		8A0100010000000000001010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8A0100010000000000001011 /* python_bridge.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = python_bridge.py; sourceTree = "<group>"; };
 		8A0100010000000000001012 /* runtime */ = {isa = PBXFileReference; lastKnownFileType = folder; path = runtime; sourceTree = "<group>"; };
@@ -512,6 +514,7 @@
 				8A090001000000000000101D /* NativeModelFileVerifier.swift */,
 				8A0900010000000000001001 /* NativeModelDownloadService.swift */,
 				8A0900010000000000001003 /* StreamingFileDownloader.swift */,
+				8A01000100000000000014A1 /* LocalAudioServerManager.swift */,
 			);
 			path = Runtime;
 			sourceTree = "<group>";
@@ -751,6 +754,7 @@
 				8A090001000000000000001D /* NativeModelFileVerifier.swift in Sources */,
 				8A0900010000000000000001 /* NativeModelDownloadService.swift in Sources */,
 				8A0900010000000000000003 /* StreamingFileDownloader.swift in Sources */,
+				8A01000100000000000004A1 /* LocalAudioServerManager.swift in Sources */,
 				8A0700010000000000000001 /* AppUpdateController.swift in Sources */,
 				8A0100010000000000000012 /* MCPWebSearchService.swift in Sources */,
 				8A0100010000000000000024 /* ImageCache.swift in Sources */,

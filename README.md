@@ -131,6 +131,36 @@ Generated files are saved under:
 ~/Library/Application Support/MLXtra/GeneratedMusic/
 ```
 
+## Local API Server
+
+MLXtra can expose your downloaded speech models over a local,
+OpenAI-compatible HTTP API powered by [mlx-audio](https://github.com/Blaizzy/mlx-audio).
+Open **Settings → Server** (or use the **Server** menu) and choose **Start
+Server**. By default it binds to `127.0.0.1:8000` and is reachable only from
+this Mac.
+
+Endpoints:
+
+- `POST /v1/audio/speech` — text-to-speech
+- `POST /v1/audio/transcriptions` — transcription
+
+Pass a downloaded speech model id in the request `model` field, for example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/audio/speech \
+  -H "Content-Type: application/json" \
+  -d '{"model": "mlx-community/Kokoro-82M-4bit", "input": "Hello from my Mac.", "voice": "af_heart"}' \
+  --output speech.wav
+```
+
+The server reuses the bundled runtime and the models you have already
+downloaded. The FastAPI/uvicorn stack it needs already ships with the runtime;
+the only extra piece is `webrtcvad`, which mlx-audio's server imports at
+startup. The first time you start the server MLXtra installs it on demand
+(`webrtcvad-wheels`) into the bundled runtime. If that automatic install fails
+(for example, with no network connection), install it manually into the bundled
+runtime's Python environment and start the server again.
+
 ## Build From Source
 
 Clone the repository:
